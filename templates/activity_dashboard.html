@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - AI Resume Assistant{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:40px 0;">
+  <div class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+    <p>All user activities and system logs</p>
+  </div>
+  <div class="dashboard-main">
+    <div id="activity-container">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Action</th>
+            <th>Timestamp (UTC)</th>
+            <th>IP</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in activities|reverse %}
+          <tr>
+            <td><strong>{{ a.user }}</strong></td>
+            <td>{{ a.action }}</td>
+            <td>{{ a.timestamp }}</td>
+            <td>{{ a.ip }}</td>
+            <td>
+              {% if a.meta %}
+                {% for key, value in a.meta.items() %}
+                  <small>{{ key }}: {{ value }}</small><br>
+                {% endfor %}
+              {% else %}
+                <small class="text-muted">-</small>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted">No activity yet</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

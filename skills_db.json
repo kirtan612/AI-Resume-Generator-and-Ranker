@@ -1,0 +1,85 @@
+{
+  "roles": {
+    "software_engineer": {
+      "required_skills": [
+        "Python", "JavaScript", "React", "Node.js", "SQL", "Git", "REST API", "Agile", "Testing", "Problem Solving"
+      ],
+      "optional_skills": [
+        "Docker", "AWS", "Machine Learning", "TypeScript", "Vue.js", "Angular", "MongoDB", "Redis", "Kubernetes", "CI/CD"
+      ],
+      "ats_keywords": [
+        "software development", "programming", "coding", "full-stack", "backend", "frontend", "web development", "mobile development"
+      ]
+    },
+    "data_scientist": {
+      "required_skills": [
+        "Python", "R", "SQL", "Machine Learning", "Statistics", "Pandas", "NumPy", "Scikit-learn", "Data Analysis", "Visualization"
+      ],
+      "optional_skills": [
+        "TensorFlow", "PyTorch", "Deep Learning", "Big Data", "Hadoop", "Spark", "Tableau", "Power BI", "Jupyter", "AWS"
+      ],
+      "ats_keywords": [
+        "data analysis", "machine learning", "statistical modeling", "predictive analytics", "data visualization", "big data"
+      ]
+    },
+    "product_manager": {
+      "required_skills": [
+        "Product Strategy", "Market Research", "User Experience", "Agile", "Project Management", "Analytics", "Communication", "Leadership", "Roadmapping", "Stakeholder Management"
+      ],
+      "optional_skills": [
+        "SQL", "A/B Testing", "Design Thinking", "Customer Development", "Business Analysis", "Scrum", "Kanban", "Figma", "Jira", "Confluence"
+      ],
+      "ats_keywords": [
+        "product management", "product strategy", "user research", "product roadmap", "stakeholder management", "cross-functional collaboration"
+      ]
+    },
+    "marketing_manager": {
+      "required_skills": [
+        "Digital Marketing", "SEO", "SEM", "Social Media", "Content Marketing", "Email Marketing", "Analytics", "Campaign Management", "Brand Management", "Communication"
+      ],
+      "optional_skills": [
+        "Google Analytics", "Facebook Ads", "Google Ads", "HubSpot", "Salesforce", "Adobe Creative Suite", "Video Marketing", "Influencer Marketing", "Marketing Automation", "CRM"
+      ],
+      "ats_keywords": [
+        "digital marketing", "marketing strategy", "brand management", "campaign management", "marketing analytics", "customer acquisition"
+      ]
+    },
+    "sales_manager": {
+      "required_skills": [
+        "Sales Strategy", "Lead Generation", "CRM", "Negotiation", "Relationship Building", "Communication", "Presentation Skills", "Pipeline Management", "Revenue Growth", "Customer Success"
+      ],
+      "optional_skills": [
+        "Salesforce", "HubSpot", "LinkedIn Sales Navigator", "Cold Calling", "Email Outreach", "Social Selling", "Sales Analytics", "Territory Management", "Channel Sales", "B2B Sales"
+      ],
+      "ats_keywords": [
+        "sales management", "revenue generation", "lead generation", "customer acquisition", "sales strategy", "pipeline management"
+      ]
+    },
+    "ec_engineer": {
+      "required_skills": [
+        "Digital Electronics", "Analog Electronics", "Communication Systems", "Signal Processing", "VLSI Design", "Embedded Systems", "Microcontrollers", "Circuit Design", "PCB Design", "MATLAB"
+      ],
+      "optional_skills": [
+        "Verilog", "VHDL", "FPGA", "ARM Processors", "IoT", "Wireless Communication", "RF Design", "Antenna Design", "LabVIEW", "SPICE", "Altium Designer", "Cadence", "Xilinx", "Arduino", "Raspberry Pi"
+      ],
+      "ats_keywords": [
+        "electronics engineering", "communication engineering", "embedded systems", "VLSI", "digital design", "analog design", "signal processing", "wireless communication", "RF engineering", "PCB design"
+      ]
+    }
+  },
+  "common_skills": [
+    "Microsoft Office", "Communication", "Teamwork", "Leadership", "Problem Solving", "Time Management", "Project Management", "Analytical Thinking", "Adaptability", "Creativity"
+  ],
+  "ats_replacements": {
+    "programming": "software development",
+    "coding": "programming",
+    "data analysis": "analytical skills",
+    "customer service": "client relations",
+    "team work": "collaboration",
+    "self motivated": "self-driven",
+    "detail oriented": "attention to detail",
+    "fast learner": "quick learner",
+    "hard working": "dedicated",
+    "good communication": "excellent communication skills"
+  }
+}

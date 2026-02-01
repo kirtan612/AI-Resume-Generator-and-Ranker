@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ name }} - Resume (Elegant)</title>
+  <style>
+    @page { size: A4; margin: 12mm; }
+    :root { --primary:#2b2d42; --accent:#ef233c; --muted:#6c757d; }
+    body { margin:0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f7f7f9; color:#212529; }
+    .sheet { width: 900px; margin: 0 auto; padding: 20px; }
+    .resume { display: grid; grid-template-columns: 260px 1fr; gap: 20px; background:#fff; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.08); overflow:hidden; }
+    .side { background:#f1f3f5; padding:24px; }
+    .main { padding:24px 28px; }
+    .name { font-size: 28px; font-weight: 800; color: var(--primary); margin: 0 0 6px; }
+    .meta { color:#495057; font-size: 13px; }
+    .links { margin-top: 10px; }
+    .links a { color: var(--accent); text-decoration:none; display:block; margin: 4px 0; word-break: break-all; }
+    .block { margin: 18px 0; }
+    .block h3 { font-size: 15px; margin: 0 0 8px; color: var(--primary); letter-spacing: .3px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { background:#e9ecef; padding:6px 10px; border-radius:14px; font-size:12px; color:#212529; }
+    .item { margin: 10px 0 14px; }
+    .item .ttl { font-weight:700; }
+    .item .sub { color:#6c757d; font-size:13px; }
+    .item .desc { color:#343a40; font-size:14px; margin-top:6px; }
+    .foot { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #dee2e6; color:#495057; font-size: 12px; }
+    @media print { body { background: #fff; } .sheet { padding:0; } .resume { box-shadow:none; } }
+  </style>
+</head>
+<body>
+<div class="sheet">
+  <div class="resume">
+    <aside class="side">
+      <div class="name">{{ name }}</div>
+      <div class="meta">{{ email }}<br>{{ phone }}<br>{{ location }}</div>
+      {% if links %}
+      <div class="block">
+        <h3>Links</h3>
+        <div class="links">
+          {% if links.github %}<a href="{{ links.github }}">GitHub</a>{% endif %}
+          {% if links.linkedin %}<a href="{{ links.linkedin }}">LinkedIn</a>{% endif %}
+          {% if links.portfolio %}<a href="{{ links.portfolio }}">Portfolio</a>{% endif %}
+          {% if links.website %}<a href="{{ links.website }}">Website</a>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if skills %}
+      <div class="block">
+        <h3>Skills</h3>
+        <div class="chips">
+          {% for s in skills %}<span class="chip">{{ s }}</span>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if education %}
+      <div class="block">
+        <h3>Education</h3>
+        {% for edu in education %}
+        <div class="item">
+          <div class="ttl">{{ edu.degree }}</div>
+          <div class="sub">{{ edu.school }} — {{ edu.year }}</div>
+          {% if edu.details %}<div class="desc">{{ edu.details }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+
+    <section class="main">
+      {% if summary %}
+      <div class="block">
+        <h3>Profile</h3>
+        <div class="desc">{{ summary }}</div>
+      </div>
+      {% endif %}
+
+      {% if projects %}
+      <div class="block">
+        <h3>Projects</h3>
+        {% for p in projects %}
+        <div class="item">
+          <div class="ttl">{{ p.title }}</div>
+          {% if p.link %}<div class="sub"><a href="{{ p.link }}">{{ p.link }}</a></div>{% endif %}
+          {% if p.description %}<div class="desc">{{ p.description }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if experience %}
+      <div class="block">
+        <h3>Experience</h3>
+        {% for exp in experience %}
+        <div class="item">
+          <div class="ttl">{{ exp.title }}</div>
+          <div class="sub">{{ exp.company }} — {{ exp.duration }}</div>
+          {% if exp.description %}<div class="desc">{{ exp.description }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if footer_notes %}
+      <div class="foot">{{ footer_notes }}</div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,15 @@
+Flask==2.3.3
+spacy==3.7.2
+pdfminer.six==20221105
+PyMuPDF==1.23.8
+python-docx==0.8.11
+rapidfuzz==3.5.2
+Jinja2==3.1.2
+Werkzeug==2.3.7
+reportlab==4.0.7
+Pillow==10.1.0
+# WeasyPrint for server-side PDF generation (supports A4, CSS, HTML-to-PDF)
+# On Windows: pip install weasyprint (dependencies auto-installed via pip)
+weasyprint==60.2
+# Optional: pytesseract for OCR (install separately: pip install pytesseract)
+# Also requires Tesseract OCR binary: https://github.com/tesseract-ocr/tesseract

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}AI Resume Assistant - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">AI Resume Assistant</h1>
+        <p class="hero-subtitle">Transform your resume with AI-powered analysis and optimization</p>
+        <p class="hero-description">
+            Get instant feedback on your resume, discover missing skills, and optimize for ATS systems. 
+            Perfect for job seekers and recruiters alike.
+        </p>
+        <div class="hero-actions" id="home-ctas">
+            <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary btn-large" id="cta-get-started">Get Started</a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-large" id="cta-login">Login</a>
+        </div>
+        <p class="text-muted" id="login-note" style="margin-top:10px;">Login to unlock Job Seeker and Recruiter features</p>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="container">
+        <h2 class="section-title">Key Features</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📄</div>
+                <h3>Resume Analysis</h3>
+                <p>Upload your resume and get instant analysis with skill extraction and ATS optimization suggestions.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Role Matching</h3>
+                <p>Compare your skills against specific job roles and discover what you're missing.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Resume Ranking</h3>
+                <p>For recruiters: rank multiple resumes against job requirements with AI-powered scoring.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✨</div>
+                <h3>AI Generation</h3>
+                <p>Generate professional resumes from your experience and skills with AI assistance.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌙</div>
+                <h3>Dark Mode</h3>
+                <p>Work comfortably with our light and dark theme options that save your preference.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Responsive Design</h3>
+                <p>Access your resume tools from any device with our fully responsive interface.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Optimize Your Resume?</h2>
+            <p>Join thousands of job seekers who have improved their resumes with AI assistance.</p>
+            <div class="cta-actions">
+                <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary btn-large">Start Analyzing</a>
+                <a href="{{ url_for('company_dashboard') }}" class="btn btn-outline btn-large">For Recruiters</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="about-section">
+    <div class="container">
+        <h2 class="section-title">About AI Resume Assistant</h2>
+        <div class="about-content">
+            <div class="about-text">
+                <p>
+                    Our AI Resume Assistant leverages advanced natural language processing and machine learning 
+                    to help you create the perfect resume. Whether you're a job seeker looking to optimize your 
+                    resume for specific roles or a recruiter needing to efficiently evaluate candidates, our 
+                    platform provides the tools you need.
+                </p>
+                <p>
+                    Built with Flask and powered by spaCy, our system analyzes resumes, extracts skills, 
+                    matches them against job requirements, and provides actionable insights to improve your 
+                    chances of landing your dream job.
+                </p>
+            </div>
+            <div class="about-stats">
+                <div class="stat-item">
+                    <div class="stat-number">1000+</div>
+                    <div class="stat-label">Resumes Analyzed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Available</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    try {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        const loginNote = document.getElementById('login-note');
+        const ctaLogin = document.getElementById('cta-login');
+        if (currentUser) {
+            if (loginNote) loginNote.style.display = 'none';
+            if (ctaLogin) ctaLogin.style.display = 'none';
+        }
+    } catch(e) {}
+})();
+</script>
+{% endblock %}

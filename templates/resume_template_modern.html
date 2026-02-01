@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ name }} - Resume (Modern)</title>
+    <style>
+        @page { size: A4; margin: 12mm; }
+        html, body { height: 100%; }
+        body { font-family: 'Inter', Arial, sans-serif; margin: 0; padding: 0; background: #f4f6f8; }
+        .wrap { max-width: 900px; margin: 0 auto; padding: 24px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #4dabf7, #7950f2); color: #fff; padding: 28px 32px; }
+        .name { font-size: 28px; font-weight: 700; margin: 0 0 6px; }
+        .meta { opacity: 0.95; }
+        .links a { color: #fff; text-decoration: underline; margin-right: 12px; }
+        .section { padding: 20px 32px; border-top: 1px solid #eef2f6; }
+        .title { font-size: 16px; font-weight: 700; color: #343a40; margin: 0 0 12px; }
+        .skills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { background: #eef4ff; color: #1c4ed8; padding: 6px 10px; border-radius: 16px; font-size: 12px; }
+        .item { margin: 10px 0 14px; }
+        .item .top { display: flex; justify-content: space-between; color: #111827; font-weight: 600; }
+        .item .sub { color: #6b7280; font-size: 13px; }
+        .item .desc { color: #374151; font-size: 14px; margin-top: 6px; }
+        .footnote { padding: 16px 32px; font-size: 12px; color: #6b7280; border-top: 1px dashed #e5e7eb; }
+        @media print { body { background: #fff; } .wrap { padding: 0; } .card { box-shadow: none; } }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="card">
+        <div class="header">
+            <div class="name">{{ name }}</div>
+            <div class="meta">{{ email }} | {{ phone }} | {{ location }}</div>
+            {% if links %}
+            <div class="links">
+                {% if links.github %}<a href="{{ links.github }}">GitHub</a>{% endif %}
+                {% if links.linkedin %}<a href="{{ links.linkedin }}">LinkedIn</a>{% endif %}
+                {% if links.portfolio %}<a href="{{ links.portfolio }}">Portfolio</a>{% endif %}
+                {% if links.website %}<a href="{{ links.website }}">Website</a>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if summary %}
+        <div class="section">
+            <div class="title">Summary</div>
+            <div class="desc">{{ summary }}</div>
+        </div>
+        {% endif %}
+
+        {% if skills %}
+        <div class="section">
+            <div class="title">Skills</div>
+            <div class="skills">
+                {% for s in skills %}<span class="chip">{{ s }}</span>{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if projects %}
+        <div class="section">
+            <div class="title">Projects</div>
+            {% for p in projects %}
+            <div class="item">
+                <div class="top">
+                    <div>{{ p.title }}</div>
+                    {% if p.link %}<div class="sub"><a href="{{ p.link }}">{{ p.link }}</a></div>{% endif %}
+                </div>
+                {% if p.description %}<div class="desc">{{ p.description }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if experience %}
+        <div class="section">
+            <div class="title">Experience</div>
+            {% for exp in experience %}
+            <div class="item">
+                <div class="top"><div>{{ exp.title }}</div><div class="sub">{{ exp.duration }}</div></div>
+                <div class="sub">{{ exp.company }}</div>
+                {% if exp.description %}<div class="desc">{{ exp.description }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if education %}
+        <div class="section">
+            <div class="title">Education</div>
+            {% for edu in education %}
+            <div class="item">
+                <div class="top"><div>{{ edu.degree }}</div><div class="sub">{{ edu.year }}</div></div>
+                <div class="sub">{{ edu.school }}</div>
+                {% if edu.details %}<div class="desc">{{ edu.details }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if footer_notes %}
+        <div class="footnote">{{ footer_notes }}</div>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

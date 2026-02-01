@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}About - AI Resume Assistant{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:60px 0;">
+  <div style="display:grid; grid-template-columns: 1fr 2fr; gap:30px; align-items:center;">
+    <div style="background: var(--bg-primary); border:1px solid var(--border-color); border-radius:16px; padding:30px; box-shadow:0 8px 24px var(--shadow); text-align:center;">
+      <div style="width:140px; height:140px; margin:0 auto 16px; border-radius:50%; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:48px; animation: floatY 3s ease-in-out infinite;">
+        KJ
+      </div>
+      <h2 style="margin-bottom:8px;">Kirtan Jogani</h2>
+      <p class="text-muted" style="margin-bottom:16px;">18 • Aspiring entrepreneur in Data Science & AI</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <a class="btn btn-outline" href="mailto:kirtanjogani3@gmail.com">Email</a>
+        <a class="btn btn-outline" href="https://www.linkedin.com/in/kirtan-jogani-3a8683282/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn btn-outline" href="#" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div style="background: var(--bg-primary); border:1px solid var(--border-color); border-radius:16px; padding:30px; box-shadow:0 8px 24px var(--shadow);">
+      <h2 style="margin-bottom:12px;">About This Project</h2>
+      <p style="color:var(--text-secondary); line-height:1.8;">
+        “I built this platform to help users generate and optimize resumes instantly using AI and ATS intelligence.”
+      </p>
+      <p style="color:var(--text-secondary); line-height:1.8;">
+        This app combines resume parsing, skill analysis, and AI generation with clean, modern UI and export-ready PDF output.
+      </p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:16px; margin-top:20px;">
+        <div class="feature-card" style="text-align:left;">
+          <div class="feature-icon">⚙️</div>
+          <h3>AI & ATS</h3>
+          <p>Actionable insights and keyword matching for roles.</p>
+        </div>
+        <div class="feature-card" style="text-align:left;">
+          <div class="feature-icon">🧠</div>
+          <h3>Smart Generation</h3>
+          <p>Beautiful templates with your links clickable.</p>
+        </div>
+        <div class="feature-card" style="text-align:left;">
+          <div class="feature-icon">📊</div>
+          <h3>Activity Logs</h3>
+          <p>Track actions like analyze, generate, and export.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes floatY { 0%{ transform: translateY(0)} 50%{ transform: translateY(-6px)} 100%{ transform: translateY(0)} }
+</style>
+{% endblock %}
+
+

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ name }} - Resume (Minimal)</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; color:#111; background:#fff; }
+    .page { width: 794px; margin: 0 auto; padding: 8px 12px; }
+    .header { text-align:center; border-bottom:1px solid #ccc; padding-bottom:8px; margin-bottom:10px; }
+    .name { font-size:24px; font-weight:700; }
+    .meta { color:#444; font-size:13px; }
+    .links a { color:#0b5ed7; text-decoration:none; margin:0 6px; word-break:break-all; }
+    h3 { font-size:14px; margin:14px 0 8px; color:#222; }
+    .taglist { display:flex; flex-wrap:wrap; gap:6px; }
+    .tag { background:#f1f3f5; border:1px solid #e9ecef; padding:4px 8px; border-radius:12px; font-size:12px; }
+    .item { margin:8px 0 10px; }
+    .ttl { font-weight:600; }
+    .sub { color:#555; font-size:13px; }
+    .desc { margin-top:6px; font-size:14px; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="name">{{ name }}</div>
+    <div class="meta">{{ email }} | {{ phone }} | {{ location }}</div>
+    {% if links %}
+    <div class="links">
+      {% if links.github %}<a href="{{ links.github }}">GitHub</a>{% endif %}
+      {% if links.linkedin %}<a href="{{ links.linkedin }}">LinkedIn</a>{% endif %}
+      {% if links.portfolio %}<a href="{{ links.portfolio }}">Portfolio</a>{% endif %}
+      {% if links.website %}<a href="{{ links.website }}">Website</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if summary %}
+  <h3>Summary</h3>
+  <div class="desc">{{ summary }}</div>
+  {% endif %}
+
+  {% if skills %}
+  <h3>Skills</h3>
+  <div class="taglist">{% for s in skills %}<span class="tag">{{ s }}</span>{% endfor %}</div>
+  {% endif %}
+
+  {% if projects %}
+  <h3>Projects</h3>
+  {% for p in projects %}
+  <div class="item">
+    <div class="ttl">{{ p.title }}</div>
+    {% if p.link %}<div class="sub"><a href="{{ p.link }}">{{ p.link }}</a></div>{% endif %}
+    {% if p.description %}<div class="desc">{{ p.description }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if experience %}
+  <h3>Experience</h3>
+  {% for exp in experience %}
+  <div class="item">
+    <div class="ttl">{{ exp.title }}</div>
+    <div class="sub">{{ exp.company }} | {{ exp.duration }}</div>
+    {% if exp.description %}<div class="desc">{{ exp.description }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if education %}
+  <h3>Education</h3>
+  {% for edu in education %}
+  <div class="item">
+    <div class="ttl">{{ edu.degree }}</div>
+    <div class="sub">{{ edu.school }} | {{ edu.year }}</div>
+    {% if edu.details %}<div class="desc">{{ edu.details }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if footer_notes %}
+  <h3>Notes</h3>
+  <div class="desc">{{ footer_notes }}</div>
+  {% endif %}
+</div>
+</body>
+</html>
+

@@ -1,0 +1,852 @@
+{% extends "base.html" %}
+
+{% block title %}Job Seeker Dashboard - AI Resume Assistant{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Job Seeker Dashboard</h1>
+        <p>Analyze your resume and optimize it for your target role</p>
+    </div>
+    
+    <div class="dashboard-content">
+        <div class="dashboard-sidebar">
+            <div class="sidebar-section">
+                <h3>Quick Actions</h3>
+                <button class="btn btn-primary btn-full" onclick="showResumeUpload()">Upload Resume</button>
+                <button class="btn btn-secondary btn-full" onclick="showManualInput()">Manual Input</button>
+                <button class="btn btn-outline btn-full" onclick="showResumeGenerator()">Generate Resume</button>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Recent Analysis</h3>
+                <div id="recent-analysis" class="recent-list">
+                    <p class="text-muted">No recent analysis</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-main">
+            <!-- Resume Upload Section -->
+            <div id="resume-upload-section" class="dashboard-section active">
+                <div class="section-header">
+                    <h2>Resume Analysis</h2>
+                    <p>Upload your resume to get AI-powered analysis and optimization suggestions</p>
+                </div>
+                
+                <div class="upload-area">
+                    <form id="resume-upload-form" enctype="multipart/form-data">
+                        <div class="file-upload">
+                            <input type="file" id="resume-file" name="file" accept=".pdf,.docx,.doc" required>
+                            <label for="resume-file" class="file-upload-label">
+                                <div class="upload-icon">📄</div>
+                                <div class="upload-text">
+                                    <strong>Click to upload</strong> or drag and drop
+                                    <br>
+                                    <span class="upload-hint">PDF, DOCX files up to 16MB</span>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="target-role">Target Job Role</label>
+                            <select id="target-role" name="target_role" required>
+                                <option value="">Select target role</option>
+                                <option value="software_engineer">Software Engineer</option>
+                                <option value="data_scientist">Data Scientist</option>
+                                <option value="product_manager">Product Manager</option>
+                                <option value="marketing_manager">Marketing Manager</option>
+                                <option value="sales_manager">Sales Manager</option>
+                                <option value="ec_engineer">EC Engineer (Electronics & Communication)</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-large">Analyze Resume</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Manual Input Section -->
+            <div id="manual-input-section" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Manual Experience Input</h2>
+                    <p>Enter your experience and skills manually for analysis</p>
+                </div>
+                
+                <form id="manual-input-form">
+                    <div class="form-group">
+                        <label for="experience-text">Experience & Skills</label>
+                        <textarea id="experience-text" name="experience_text" rows="10" 
+                                placeholder="Paste your experience, skills, and achievements here..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manual-target-role">Target Job Role</label>
+                        <select id="manual-target-role" name="target_role" required>
+                            <option value="">Select target role</option>
+                            <option value="software_engineer">Software Engineer</option>
+                            <option value="data_scientist">Data Scientist</option>
+                            <option value="product_manager">Product Manager</option>
+                            <option value="marketing_manager">Marketing Manager</option>
+                            <option value="sales_manager">Sales Manager</option>
+                            <option value="ec_engineer">EC Engineer (Electronics & Communication)</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-large">Analyze Text</button>
+                </form>
+            </div>
+            
+            <!-- Resume Generator Section -->
+            <div id="resume-generator-section" class="dashboard-section">
+                <div class="section-header">
+                    <h2>AI Resume Generator</h2>
+                    <p>Generate a professional resume from your information</p>
+                </div>
+                
+                <form id="resume-generator-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gen-name">Full Name</label>
+                            <input type="text" id="gen-name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="gen-email">Email</label>
+                            <input type="email" id="gen-email" name="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gen-phone">Phone</label>
+                            <input type="tel" id="gen-phone" name="phone">
+                        </div>
+                        <div class="form-group">
+                            <label for="gen-location">Location</label>
+                            <input type="text" id="gen-location" name="location">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gen-linkedin">LinkedIn URL</label>
+                            <input type="url" id="gen-linkedin" name="linkedin" placeholder="https://linkedin.com/in/username">
+                        </div>
+                        <div class="form-group">
+                            <label for="gen-github">GitHub URL</label>
+                            <input type="url" id="gen-github" name="github" placeholder="https://github.com/username">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gen-portfolio">Portfolio/Website</label>
+                        <input type="url" id="gen-portfolio" name="portfolio" placeholder="https://your-portfolio.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gen-summary">Professional Summary</label>
+                        <textarea id="gen-summary" name="summary" rows="3" 
+                                placeholder="Brief professional summary..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gen-skills">Skills (comma-separated)</label>
+                        <input type="text" id="gen-skills" name="skills" 
+                               placeholder="Python, JavaScript, React, SQL...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gen-experience">Experience</label>
+                        <textarea id="gen-experience" name="experience" rows="8" 
+                                placeholder="Job Title at Company Name
+Duration: 2020-2023
+Description of your role and achievements...
+
+Job Title at Company Name
+Duration: 2018-2020
+Description of your role and achievements..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gen-education">Education</label>
+                        <textarea id="gen-education" name="education" rows="4" 
+                                placeholder="Bachelor of Science in Computer Science
+University Name, 2018
+
+Master of Business Administration
+University Name, 2020"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gen-projects">Projects (optional)</label>
+                        <textarea id="gen-projects" name="projects" rows="4" 
+                                placeholder="Project Title
+Short description and link if any
+---
+Project Title 2
+Short description and link if any"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gen-target-role">Target Role</label>
+                            <select id="gen-target-role" name="target_role">
+                                <option value="">Select target role</option>
+                                <option value="software_engineer">Software Engineer</option>
+                                <option value="data_scientist">Data Scientist</option>
+                                <option value="product_manager">Product Manager</option>
+                                <option value="marketing_manager">Marketing Manager</option>
+                                <option value="sales_manager">Sales Manager</option>
+                                <option value="ec_engineer">EC Engineer (Electronics & Communication)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gen-template">Template</label>
+                            <select id="gen-template" name="template">
+                                <option value="default">Default</option>
+                                <option value="modern">Modern</option>
+                                <option value="classic">Classic</option>
+                                <option value="elegant">Elegant</option>
+                                <option value="minimal">Minimal</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-large">Generate Resume</button>
+                </form>
+            </div>
+            
+            <!-- Results Section -->
+            <div id="results-section" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Analysis Results</h2>
+                    <button class="btn btn-outline" onclick="hideResults()">Close</button>
+                </div>
+                
+                <div id="analysis-results" class="results-content">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+            
+            <!-- Generated Resume Section -->
+            <div id="generated-resume-section" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Generated Resume</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-outline" onclick="downloadResume()">Download PDF</button>
+                        <button class="btn btn-secondary" onclick="hideGeneratedResume()">Close</button>
+                    </div>
+                </div>
+                
+                <div id="generated-resume-content" class="resume-preview">
+                    <!-- Generated resume will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='libs/html2pdf.bundle.min.js') }}"></script>
+<script>
+// Dashboard functionality
+let currentAnalysis = null;
+let generatedResumeHtml = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Load user data
+    loadUserData();
+    
+    // Setup form handlers
+    setupFormHandlers();
+    
+    // Setup navigation
+    setupNavigation();
+});
+
+function loadUserData() {
+    const userData = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    if (userData.name) {
+        document.getElementById('gen-name').value = userData.name || '';
+        document.getElementById('gen-email').value = userData.email || '';
+    }
+}
+
+function setupFormHandlers() {
+    // Resume upload form
+    document.getElementById('resume-upload-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        AIResumeAssistant.showSpinner();
+        analyzeResume().finally(() => AIResumeAssistant.hideSpinner());
+    });
+    
+    // Manual input form
+    document.getElementById('manual-input-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        AIResumeAssistant.showSpinner();
+        analyzeText().finally(() => AIResumeAssistant.hideSpinner());
+    });
+    
+    // Resume generator form
+    document.getElementById('resume-generator-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        AIResumeAssistant.showSpinner();
+        generateResume().finally(() => AIResumeAssistant.hideSpinner());
+    });
+}
+
+function setupNavigation() {
+    // File upload handling with better feedback
+    const fileInput = document.getElementById('resume-file');
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const label = document.querySelector('.file-upload-label');
+        
+        if (file) {
+            // Validate file type
+            const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword'];
+            if (!validTypes.includes(file.type)) {
+                AIResumeAssistant.showNotification('Please select a PDF or DOCX file', 'error');
+                fileInput.value = '';
+                return;
+            }
+            
+            // Validate file size (16MB)
+            if (file.size > 16 * 1024 * 1024) {
+                AIResumeAssistant.showNotification('File size must be less than 16MB', 'error');
+                fileInput.value = '';
+                return;
+            }
+            
+            const fileSizeMB = (file.size / 1024 / 1024).toFixed(2);
+            label.querySelector('.upload-text').innerHTML = `
+                <strong>✅ ${file.name}</strong>
+                <br>
+                <span class="upload-hint">${fileSizeMB} MB • Ready to analyze</span>
+            `;
+            
+            // Change upload icon and style
+            label.querySelector('.upload-icon').textContent = '✅';
+            label.style.borderColor = 'var(--accent-success)';
+            label.style.backgroundColor = 'rgba(40, 167, 69, 0.1)';
+        } else {
+            // Reset to default state
+            label.querySelector('.upload-text').innerHTML = `
+                <strong>Click to upload</strong> or drag and drop
+                <br>
+                <span class="upload-hint">PDF, DOCX files up to 16MB</span>
+            `;
+            label.querySelector('.upload-icon').textContent = '📄';
+            label.style.borderColor = 'var(--border-color)';
+            label.style.backgroundColor = 'var(--bg-secondary)';
+        }
+    });
+    
+    // Add drag and drop functionality
+    const uploadLabel = document.querySelector('.file-upload-label');
+    if (uploadLabel) {
+        uploadLabel.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'var(--accent-primary)';
+            this.style.backgroundColor = 'rgba(0, 123, 255, 0.1)';
+            this.querySelector('.upload-icon').textContent = '📥';
+        });
+        
+        uploadLabel.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'var(--border-color)';
+            this.style.backgroundColor = 'var(--bg-secondary)';
+            this.querySelector('.upload-icon').textContent = '📄';
+        });
+        
+        uploadLabel.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'var(--border-color)';
+            this.style.backgroundColor = 'var(--bg-secondary)';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+}
+
+function showResumeUpload() {
+    showSection('resume-upload-section');
+}
+
+function showManualInput() {
+    showSection('manual-input-section');
+}
+
+function showResumeGenerator() {
+    showSection('resume-generator-section');
+}
+
+function showSection(sectionId) {
+    document.querySelectorAll('.dashboard-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    document.getElementById(sectionId).classList.add('active');
+}
+
+function hideResults() {
+    document.getElementById('results-section').classList.remove('active');
+}
+
+function hideGeneratedResume() {
+    document.getElementById('generated-resume-section').classList.remove('active');
+}
+
+async function analyzeResume() {
+    const form = document.getElementById('resume-upload-form');
+    const formData = new FormData(form);
+    
+    const targetRoleSelect = document.getElementById('target-role');
+    if (targetRoleSelect && targetRoleSelect.value) {
+        formData.set('target_role', targetRoleSelect.value);
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Analyzing...';
+    
+    try {
+        const response = await fetch('/api/analyze', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // Prefer role_analysis shape for display
+            displayAnalysisResults(result.role_analysis || result);
+            showSection('results-section');
+            // Log activity
+            fetch('/api/log_activity', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'Analyzed Resume'})});
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error analyzing resume: ' + error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Analyze Resume';
+    }
+}
+
+async function analyzeText() {
+    const form = document.getElementById('manual-input-form');
+    const formData = new FormData(form);
+    
+    const data = {
+        text: formData.get('experience_text'),
+        target_role: formData.get('target_role')
+    };
+    
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Analyzing...';
+    
+    try {
+        const response = await fetch('/api/analyze_text', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            displayAnalysisResults(result);
+            showSection('results-section');
+            fetch('/api/log_activity', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'Analyzed Text'})});
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error analyzing text: ' + error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Analyze Text';
+    }
+}
+
+async function generateResume() {
+    const form = document.getElementById('resume-generator-form');
+    const formData = new FormData(form);
+    
+    const data = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        location: formData.get('location'),
+        summary: formData.get('summary'),
+        skills: (formData.get('skills') || '').split(',').map(s => s.trim()).filter(s => s),
+        experience: formData.get('experience'),
+        education: formData.get('education'),
+        projects: formData.get('projects'),
+        links: {
+            linkedin: formData.get('linkedin') || '',
+            github: formData.get('github') || '',
+            portfolio: formData.get('portfolio') || ''
+        },
+        target_role: formData.get('target_role'),
+        template: formData.get('template') || 'default'
+    };
+    
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Generating...';
+    
+    try {
+        const response = await fetch('/api/generate_resume', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            generatedResumeHtml = result.html;
+            displayGeneratedResume(result.html);
+            showSection('generated-resume-section');
+            fetch('/api/log_activity', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'Generated Resume'})});
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error generating resume: ' + error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Generate Resume';
+    }
+}
+
+function displayAnalysisResults(result) {
+    const resultsContainer = document.getElementById('analysis-results');
+    
+    const overall = result.overall_score || 0;
+    const requiredScore = result.required_score || 0;
+    const optionalScore = result.optional_score || 0;
+    const passThreshold = 75;
+
+    let html = `
+        <div class="analysis-summary">
+            <div class="summary-card">
+                <h3>🎯 Overall Score</h3>
+                <div class="score-circle">
+                    <span class="score-number">${overall}</span>
+                    <span class="score-label">%</span>
+                </div>
+            </div>
+            <div class="summary-card">
+                <h3>✅ Required Skills</h3>
+                <div class="score-text">${requiredScore}%</div>
+            </div>
+            <div class="summary-card">
+                <h3>✨ Optional Skills</h3>
+                <div class="score-text">${optionalScore}%</div>
+            </div>
+        </div>
+    `;
+
+    if (overall >= passThreshold) {
+        html += `
+            <div class="results-section" style="background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(40, 167, 69, 0.05)); border-left: 4px solid var(--accent-success);">
+                <h3 style="color: var(--accent-success);">🎉 Excellent! Ready to Apply</h3>
+                <div class="suggestions-list">
+                    <div class="suggestion-item" style="color: var(--accent-success); font-weight:600; font-size: 1.1rem;">
+                        ✅ Your resume meets the ${passThreshold}% threshold! You're well-positioned for this role.
+                    </div>
+                </div>
+            </div>
+        `;
+    } else {
+        html += `
+            <div class="results-section" style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.05)); border-left: 4px solid var(--accent-warning);">
+                <h3 style="color: var(--accent-warning);">💪 Room for Improvement</h3>
+                <div class="suggestions-list">
+                    <div class="suggestion-item" style="color: var(--accent-warning); font-weight:600; font-size: 1.1rem;">
+                        ⚠️ Your score is ${overall}%. Consider improving the missing skills below to reach the ${passThreshold}% threshold.
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    if (result.found_skills && result.found_skills.length > 0) {
+        html += `
+            <div class="results-section">
+                <h3>🎆 Skills You Have</h3>
+                <div class="skills-list">
+                    ${result.found_skills.map(skill => `<span class="skill-tag found">${skill}</span>`).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    if (result.missing_required && result.missing_required.length > 0) {
+        html += `
+            <div class="results-section">
+                <h3>🔴 Critical Skills to Develop</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 15px; font-style: italic;">These skills are essential for the role. Consider learning or highlighting them in your resume.</p>
+                <div class="skills-list">
+                    ${result.missing_required.map(skill => `<span class="skill-tag missing" title="Essential skill for this role">${skill}</span>`).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    if (result.missing_optional && result.missing_optional.length > 0) {
+        html += `
+            <div class="results-section">
+                <h3>🟡 Nice-to-Have Skills</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 15px; font-style: italic;">These skills would strengthen your profile but aren't mandatory.</p>
+                <div class="skills-list">
+                    ${result.missing_optional.map(skill => `<span class="skill-tag optional" title="Beneficial skill for this role">${skill}</span>`).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    if (result.ats_suggestions && result.ats_suggestions.length > 0) {
+        html += `
+            <div class="results-section">
+                <h3>🤖 ATS Optimization Tips</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 15px; font-style: italic;">Improve your resume's compatibility with Applicant Tracking Systems.</p>
+                <div class="suggestions-list">
+                    ${result.ats_suggestions.map(suggestion => `<div class="suggestion-item">${suggestion}</div>`).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    if (result.recommendations && result.recommendations.length > 0) {
+        html += `
+            <div class="results-section">
+                <h3>💡 Personalized Recommendations</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 15px; font-style: italic;">Actionable steps to improve your resume and job prospects.</p>
+                <div class="recommendations-list">
+                    ${result.recommendations.map(rec => `<div class="recommendation-item">${rec}</div>`).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    // Add action buttons
+    html += `
+        <div style="margin-top: 40px; text-align: center; padding: 20px; background: var(--bg-secondary); border-radius: 12px;">
+            <h4 style="margin-bottom: 20px; color: var(--text-primary);">Next Steps</h4>
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="showResumeGenerator()" title="Create an optimized resume">📝 Generate Resume</button>
+                <button class="btn btn-secondary" onclick="showResumeUpload()" title="Analyze another resume">🔄 Analyze Another</button>
+                <button class="btn btn-outline" onclick="window.print()" title="Print this analysis">🖨️ Print Analysis</button>
+            </div>
+        </div>
+    `;
+    
+    resultsContainer.innerHTML = html;
+    currentAnalysis = result;
+}
+
+function displayGeneratedResume(html) {
+    document.getElementById('generated-resume-content').innerHTML = html;
+}
+
+async function downloadResume() {
+    if (!generatedResumeHtml) {
+        alert('No resume generated yet');
+        return;
+    }
+    
+    try {
+        AIResumeAssistant.showSpinner();
+        
+        // Try server-side PDF generation first
+        const response = await fetch('/api/download_pdf', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                html: generatedResumeHtml,
+                filename: 'AI_Resume.pdf'
+            })
+        });
+        
+        const contentType = response.headers.get('content-type') || '';
+        
+        if (response.ok && contentType.includes('application/pdf')) {
+            // Server-side PDF generation succeeded
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'AI_Resume.pdf';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            AIResumeAssistant.showNotification('PDF downloaded successfully!', 'success');
+            fetch('/api/log_activity', {
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'}, 
+                body: JSON.stringify({action: 'Downloaded PDF'})
+            }).catch(err => console.error('Failed to log activity:', err));
+            return;
+        }
+        
+        // Fallback to client-side PDF generation
+        let result = { use_client_side: true };
+        try {
+            const text = await response.text();
+            try {
+                result = JSON.parse(text);
+            } catch (e) {
+                // Response is not JSON, use client-side directly
+                console.log('Response is not JSON, using client-side PDF generation');
+            }
+        } catch (e) {
+            console.error('Error reading response:', e);
+        }
+        
+        if (result.use_client_side || !result.success) {
+            // Function to open print dialog
+            const openPrintDialog = function() {
+                try {
+                    const printWindow = window.open('', '_blank');
+                    if (printWindow) {
+                        printWindow.document.write(`
+                            <!DOCTYPE html>
+                            <html>
+                            <head>
+                                <title>Resume - Print</title>
+                                <style>
+                                    @media print {
+                                        @page { size: A4; margin: 12mm; }
+                                        body { margin: 0; padding: 0; }
+                                    }
+                                </style>
+                            </head>
+                            <body>${generatedResumeHtml}</body>
+                            </html>
+                        `);
+                        printWindow.document.close();
+                        setTimeout(() => {
+                            printWindow.print();
+                            AIResumeAssistant.showNotification('Opening print dialog... Use "Save as PDF" option.', 'info');
+                        }, 250);
+                    } else {
+                        AIResumeAssistant.showNotification('Please allow popups and try again, or use Ctrl+P to print', 'warning');
+                    }
+                } catch (printError) {
+                    console.error('Print dialog error:', printError);
+                    AIResumeAssistant.showNotification('Please use Ctrl+P to print your resume', 'info');
+                }
+            };
+            
+            try {
+                // Try html2pdf library if available
+                if (typeof html2pdf !== 'undefined' && window.html2pdf) {
+                    const container = document.createElement('div');
+                    container.style.position = 'absolute';
+                    container.style.left = '-9999px';
+                    container.style.width = '210mm';
+                    container.innerHTML = generatedResumeHtml;
+                    document.body.appendChild(container);
+                    
+                    html2pdf().set({
+                        margin: [10, 10, 10, 10],
+                        filename: result.filename || 'AI_Resume.pdf',
+                        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
+                        image: { type: 'jpeg', quality: 0.98 },
+                        html2canvas: { scale: 2, useCORS: true },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                    }).from(container).save().then(() => {
+                        setTimeout(() => {
+                            if (container.parentNode) {
+                                container.remove();
+                            }
+                        }, 1000);
+                        AIResumeAssistant.showNotification('PDF downloaded successfully!', 'success');
+                        
+                        // Log activity
+                        fetch('/api/log_activity', {
+                            method: 'POST', 
+                            headers: {'Content-Type': 'application/json'}, 
+                            body: JSON.stringify({action: 'Downloaded PDF (client-side)'})
+                        }).catch(err => console.error('Failed to log activity:', err));
+                    }).catch(err => {
+                        console.error('html2pdf error:', err);
+                        // Fallback to print dialog
+                        if (container.parentNode) {
+                            container.remove();
+                        }
+                        openPrintDialog();
+                    });
+                } else {
+                    // html2pdf not available, use print dialog
+                    openPrintDialog();
+                }
+            } catch (clientError) {
+                console.error('Client-side PDF generation error:', clientError);
+                // Last resort: open print dialog
+                openPrintDialog();
+            }
+        }
+        
+    } catch (error) {
+        console.error('PDF generation error:', error);
+        // Don't show alert for client-side fallback scenarios
+        // Only show error if it's a real unexpected error
+        if (!error.message || (!error.message.includes('client') && !error.message.includes('fallback'))) {
+            console.warn('Unexpected PDF generation error, attempting print dialog fallback');
+        }
+        // Always try to use print dialog as last resort
+        try {
+            const printWindow = window.open('', '_blank');
+            if (printWindow) {
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Resume - Print</title>
+                        <style>
+                            @media print {
+                                @page { size: A4; margin: 12mm; }
+                                body { margin: 0; padding: 0; }
+                            }
+                        </style>
+                    </head>
+                    <body>${generatedResumeHtml}</body>
+                    </html>
+                `);
+                printWindow.document.close();
+                setTimeout(() => {
+                    printWindow.print();
+                    AIResumeAssistant.showNotification('Opening print dialog... Use "Save as PDF" to save.', 'info');
+                }, 250);
+            } else {
+                AIResumeAssistant.showNotification('Please use Ctrl+P (or Cmd+P) to print your resume and save as PDF', 'info');
+            }
+        } catch (finalError) {
+            console.error('Final fallback error:', finalError);
+            AIResumeAssistant.showNotification('Please use Ctrl+P (or Cmd+P) to print your resume and save as PDF', 'info');
+        }
+    } finally {
+        AIResumeAssistant.hideSpinner();
+    }
+}
+</script>
+{% endblock %}

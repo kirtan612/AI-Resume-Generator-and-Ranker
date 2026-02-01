@@ -1,0 +1,654 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Dashboard - AI Resume Assistant{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Recruiter Dashboard</h1>
+        <p>Upload multiple resumes and rank them against job requirements</p>
+    </div>
+    
+    <div class="dashboard-content">
+        <div class="dashboard-sidebar">
+            <div class="sidebar-section">
+                <h3>Quick Actions</h3>
+                <button class="btn btn-primary btn-full" onclick="showResumeUpload()">Upload Resumes</button>
+                <button class="btn btn-secondary btn-full" onclick="showRanking()">Rank Resumes</button>
+                <button class="btn btn-outline btn-full" onclick="clearAll()">Clear All</button>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Uploaded Resumes</h3>
+                <div id="uploaded-resumes" class="resume-list">
+                    <p class="text-muted">No resumes uploaded</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-main">
+            <!-- Resume Upload Section -->
+            <div id="resume-upload-section" class="dashboard-section active">
+                <div class="section-header">
+                    <h2>Upload Multiple Resumes</h2>
+                    <p>Upload multiple resumes to analyze and rank against job requirements</p>
+                </div>
+                
+                <div class="upload-area">
+                    <form id="resume-upload-form" enctype="multipart/form-data">
+                        <div class="file-upload multiple">
+                            <input type="file" id="resume-files" name="files" accept=".pdf,.docx,.doc" multiple required>
+                            <label for="resume-files" class="file-upload-label">
+                                <div class="upload-icon">📄</div>
+                                <div class="upload-text">
+                                    <strong>Click to upload</strong> or drag and drop multiple files
+                                    <br>
+                                    <span class="upload-hint">PDF, DOCX files up to 16MB each</span>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-large">Upload Resumes</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Job Requirements Section -->
+            <div id="job-requirements-section" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Job Requirements</h2>
+                    <p>Define the job requirements and keywords for ranking</p>
+                </div>
+                
+                <form id="job-requirements-form">
+                    <div class="form-group">
+                        <label for="job-title">Job Title</label>
+                        <input type="text" id="job-title" name="job_title" placeholder="e.g., Senior Software Engineer" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="job-keywords">Job Keywords (comma-separated)</label>
+                        <textarea id="job-keywords" name="job_keywords" rows="4" 
+                                placeholder="Python, JavaScript, React, Node.js, SQL, AWS, Docker, Git, Agile, Testing" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="required-skills">Required Skills (comma-separated)</label>
+                        <textarea id="required-skills" name="required_skills" rows="3" 
+                                placeholder="Python, JavaScript, React, SQL, Git"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="optional-skills">Optional Skills (comma-separated)</label>
+                        <textarea id="optional-skills" name="optional_skills" rows="3" 
+                                placeholder="AWS, Docker, Kubernetes, TypeScript, MongoDB"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="experience-level">Experience Level</label>
+                            <select id="experience-level" name="experience_level">
+                                <option value="entry">Entry Level (0-2 years)</option>
+                                <option value="mid">Mid Level (2-5 years)</option>
+                                <option value="senior">Senior Level (5+ years)</option>
+                                <option value="lead">Lead/Principal (8+ years)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pass-threshold">Pass Threshold (%)</label>
+                            <input type="number" id="pass-threshold" name="pass_threshold" min="0" max="100" value="70">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-large">Rank Resumes</button>
+                </form>
+            </div>
+            
+            <!-- Ranking Results Section -->
+            <div id="ranking-results-section" class="dashboard-section">
+                <div class="section-header">
+                    <h2>Resume Ranking Results</h2>
+                    <button class="btn btn-outline" onclick="exportResults()">Export Results</button>
+                </div>
+                
+                <div id="ranking-results" class="results-content">
+                    <!-- Ranking results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for viewing resume text -->
+<div id="resume-modal" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3>📄 Resume Preview</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeResumeModal()">✕ Close</button>
+    </div>
+    <div class="modal-content">
+      <pre id="resume-modal-text" class="resume-text-preview"></pre>
+    </div>
+    <div class="modal-footer">
+      <p class="text-muted">This is the extracted text content from the resume file.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Company dashboard functionality
+let uploadedResumes = [];
+let rankingResults = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupFormHandlers();
+    setupNavigation();
+    // Guard: only company role should be here; server enforces, this is supplemental
+});
+
+function setupFormHandlers() {
+    // Resume upload form
+    document.getElementById('resume-upload-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        AIResumeAssistant.showSpinner();
+        uploadResumes().finally(() => AIResumeAssistant.hideSpinner());
+    });
+    
+    // Job requirements form
+    document.getElementById('job-requirements-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        AIResumeAssistant.showSpinner();
+        rankResumes().finally(() => AIResumeAssistant.hideSpinner());
+    });
+}
+
+function setupNavigation() {
+    // File upload handling with better feedback
+    const fileInput = document.getElementById('resume-files');
+    fileInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        const label = document.querySelector('.file-upload-label');
+        
+        if (files.length > 0) {
+            const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+            const totalSizeMB = (totalSize / 1024 / 1024).toFixed(1);
+            
+            // Validate file types
+            const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword'];
+            const invalidFiles = files.filter(file => !validTypes.includes(file.type));
+            
+            if (invalidFiles.length > 0) {
+                alert(`Invalid file types detected: ${invalidFiles.map(f => f.name).join(', ')}. Please select only PDF or DOCX files.`);
+                fileInput.value = '';
+                label.querySelector('.upload-text').innerHTML = `
+                    <strong>Click to upload</strong> or drag and drop multiple files
+                    <br>
+                    <span class="upload-hint">PDF, DOCX files up to 16MB each</span>
+                `;
+                return;
+            }
+            
+            // Validate file sizes
+            const oversizedFiles = files.filter(file => file.size > 16 * 1024 * 1024);
+            if (oversizedFiles.length > 0) {
+                alert(`Files too large: ${oversizedFiles.map(f => f.name).join(', ')}. Maximum size is 16MB per file.`);
+                fileInput.value = '';
+                label.querySelector('.upload-text').innerHTML = `
+                    <strong>Click to upload</strong> or drag and drop multiple files
+                    <br>
+                    <span class="upload-hint">PDF, DOCX files up to 16MB each</span>
+                `;
+                return;
+            }
+            
+            // Show selected files
+            const fileList = files.length > 3 
+                ? files.slice(0, 3).map(f => f.name).join(', ') + ` and ${files.length - 3} more`
+                : files.map(f => f.name).join(', ');
+                
+            label.querySelector('.upload-text').innerHTML = `
+                <strong>📁 ${files.length} files selected</strong> (${totalSizeMB} MB)
+                <br>
+                <span class="upload-hint" style="font-size: 0.85em; line-height: 1.3;">${fileList}</span>
+            `;
+            
+            // Change upload icon and style
+            label.querySelector('.upload-icon').textContent = '✅';
+            label.style.borderColor = 'var(--accent-success)';
+            label.style.backgroundColor = 'rgba(40, 167, 69, 0.1)';
+        } else {
+            // Reset to default state
+            label.querySelector('.upload-text').innerHTML = `
+                <strong>Click to upload</strong> or drag and drop multiple files
+                <br>
+                <span class="upload-hint">PDF, DOCX files up to 16MB each</span>
+            `;
+            label.querySelector('.upload-icon').textContent = '📄';
+            label.style.borderColor = 'var(--border-color)';
+            label.style.backgroundColor = 'var(--bg-secondary)';
+        }
+    });
+    
+    // Add drag and drop functionality
+    const uploadLabel = document.querySelector('.file-upload-label');
+    if (uploadLabel) {
+        uploadLabel.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'var(--accent-primary)';
+            this.style.backgroundColor = 'rgba(0, 123, 255, 0.1)';
+        });
+        
+        uploadLabel.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'var(--border-color)';
+            this.style.backgroundColor = 'var(--bg-secondary)';
+        });
+        
+        uploadLabel.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'var(--border-color)';
+            this.style.backgroundColor = 'var(--bg-secondary)';
+            
+            const files = Array.from(e.dataTransfer.files);
+            if (files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+}
+
+function showResumeUpload() {
+    showSection('resume-upload-section');
+}
+
+function showRanking() {
+    if (uploadedResumes.length === 0) {
+        alert('Please upload resumes first');
+        return;
+    }
+    showSection('job-requirements-section');
+}
+
+function showSection(sectionId) {
+    document.querySelectorAll('.dashboard-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    document.getElementById(sectionId).classList.add('active');
+}
+
+function clearAll() {
+    uploadedResumes = [];
+    rankingResults = [];
+    document.getElementById('uploaded-resumes').innerHTML = '<p class="text-muted">No resumes uploaded</p>';
+    document.getElementById('ranking-results').innerHTML = '';
+    document.getElementById('resume-upload-section').classList.add('active');
+    document.querySelectorAll('.dashboard-section').forEach(section => {
+        if (section.id !== 'resume-upload-section') {
+            section.classList.remove('active');
+        }
+    });
+}
+
+async function uploadResumes() {
+    const form = document.getElementById('resume-upload-form');
+    const formData = new FormData(form);
+    const files = formData.getAll('files');
+    
+    if (files.length === 0) {
+        alert('Please select files to upload');
+        return;
+    }
+    
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Uploading...';
+    
+    try {
+        // Process each file individually
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const singleFormData = new FormData();
+            singleFormData.append('file', file);
+            
+            const response = await fetch('/api/analyze', {
+                method: 'POST',
+                body: singleFormData
+            });
+            
+        const result = await response.json();
+            
+            if (result.success) {
+                uploadedResumes.push({
+                    filename: file.name,
+                    contact_info: result.contact_info,
+                    text: result.text,
+                    skills_analysis: result.skills_analysis,
+                    word_count: result.word_count
+                });
+            } else {
+                console.error(`Error processing ${file.name}:`, result.error);
+            }
+        }
+        
+        updateUploadedResumesList();
+        
+        if (uploadedResumes.length > 0) {
+            alert(`Successfully processed ${uploadedResumes.length} resumes`);
+            showSection('job-requirements-section');
+        } else {
+            alert('No resumes were successfully processed');
+        }
+        
+    } catch (error) {
+        alert('Error uploading resumes: ' + error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Upload Resumes';
+    }
+}
+
+function updateUploadedResumesList() {
+    const container = document.getElementById('uploaded-resumes');
+    
+    if (uploadedResumes.length === 0) {
+        container.innerHTML = '<p class="text-muted">No resumes uploaded</p>';
+        return;
+    }
+    
+    let html = '';
+    uploadedResumes.forEach((resume, index) => {
+        const name = resume.contact_info.name || resume.filename;
+        const email = resume.contact_info.email || 'No email';
+        
+        html += `
+            <div class="resume-item">
+                <div class="resume-info">
+                    <div class="resume-name">${name}</div>
+                    <div class="resume-email">${email}</div>
+                    <div class="resume-filename">${resume.filename}</div>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="removeResume(${index})">Remove</button>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function removeResume(index) {
+    uploadedResumes.splice(index, 1);
+    updateUploadedResumesList();
+}
+
+async function rankResumes() {
+    const form = document.getElementById('job-requirements-form');
+    const formData = new FormData(form);
+    
+    const jobKeywords = formData.get('job_keywords').split(',').map(k => k.trim()).filter(k => k);
+    const passThreshold = Math.max(0, Math.min(100, Number(formData.get('pass_threshold') || 70)));
+    
+    if (jobKeywords.length === 0) {
+        alert('Please enter job keywords');
+        return;
+    }
+    
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Ranking...';
+    
+    try {
+        const response = await fetch('/api/rank', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                resumes: uploadedResumes,
+                job_keywords: jobKeywords
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            rankingResults = result.ranked_resumes.map(r => ({ 
+                ...r, 
+                pass: r.overall_score >= passThreshold 
+            }));
+            displayRankingResults(rankingResults, passThreshold);
+            showSection('ranking-results-section');
+            fetch('/api/log_activity', {
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'}, 
+                body: JSON.stringify({
+                    action: 'Ranked Resumes', 
+                    meta: {count: rankingResults.length}
+                })
+            }).catch(err => console.error('Failed to log activity:', err));
+        } else {
+            alert('Error ranking resumes: ' + result.error);
+        }
+        
+    } catch (error) {
+        alert('Error ranking resumes: ' + error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Rank Resumes';
+    }
+}
+
+function displayRankingResults(results, passThreshold) {
+    const container = document.getElementById('ranking-results');
+    
+    const passedCount = results.filter(r => r.overall_score >= passThreshold).length;
+    
+    let html = `
+        <div class="ranking-summary">
+            <h3>📊 Ranking Summary</h3>
+            <p>Ranked <strong>${results.length}</strong> resumes. <strong>${passedCount}</strong> candidates passed the threshold of ${passThreshold}%.</p>
+        </div>
+        
+        <div class="ranking-table">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Candidate</th>
+                        <th>Overall Score</th>
+                        <th>Keyword Match</th>
+                        <th>Skills Analysis</th>
+                        <th>Experience</th>
+                        <th>Status</th>
+                        <th>Key Insights</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    results.forEach((resume, index) => {
+        const name = resume.contact_info?.name || 'Unknown Candidate';
+        const email = resume.contact_info?.email || 'No email provided';
+        const status = resume.overall_score >= passThreshold ? 'Pass' : 'Fail';
+        const statusClass = resume.overall_score >= passThreshold ? 'status-pass' : 'status-fail';
+        
+        // Build key insights
+        const insights = [];
+        if (resume.matched_keywords && resume.matched_keywords.length > 0) {
+            insights.push(`✅ Matched ${resume.matched_keywords.length} key terms`);
+        }
+        if (resume.missing_keywords && resume.missing_keywords.length > 0) {
+            insights.push(`❌ Missing ${resume.missing_keywords.length} requirements`);
+        }
+        if (resume.skill_count > 0) {
+            insights.push(`🎯 ${resume.skill_count} relevant skills`);
+        }
+        if (resume.word_count > 500) {
+            insights.push(`📄 Comprehensive experience (${resume.word_count} words)`);
+        } else if (resume.word_count < 200) {
+            insights.push(`⚠️ Limited detail (${resume.word_count} words)`);
+        }
+        
+        const insightsHtml = insights.length > 0 
+            ? insights.map(insight => `<div style="font-size:0.85em; margin:3px 0; padding:2px 0;">${insight}</div>`).join('')
+            : '<div style="color:var(--text-muted); font-style:italic;">No specific insights available</div>';
+        
+        html += `
+            <tr>
+                <td class="rank-cell">
+                    <div class="rank-number"><span>${index + 1}</span></div>
+                </td>
+                <td class="candidate-cell">
+                    <div class="candidate-name">${name}</div>
+                    <div class="candidate-email">${email}</div>
+                    <div class="resume-filename">${resume.filename || 'Unknown file'}</div>
+                </td>
+                <td class="score-cell">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: ${resume.overall_score}%;"></div>
+                        <span class="score-text">${resume.overall_score.toFixed(1)}%</span>
+                    </div>
+                </td>
+                <td class="score-cell">
+                    <div style="text-align:center;">
+                        <strong>${resume.keyword_score?.toFixed(1) || '0.0'}%</strong><br>
+                        <small style="color:var(--text-secondary);">
+                            ${resume.matched_keywords?.length || 0}/${(resume.matched_keywords?.length || 0) + (resume.missing_keywords?.length || 0)} matches
+                        </small>
+                    </div>
+                </td>
+                <td class="score-cell">
+                    <div style="text-align:center;">
+                        <strong>${resume.skill_count || 0}</strong> skills<br>
+                        <small style="color:var(--text-secondary);">${resume.skill_diversity_score?.toFixed(1) || '0.0'}% diversity</small>
+                    </div>
+                </td>
+                <td class="score-cell">
+                    <div style="text-align:center;">
+                        <strong>${resume.word_count || 0}</strong> words<br>
+                        <small style="color:var(--text-secondary);">${resume.experience_score?.toFixed(1) || '0.0'}% depth</small>
+                    </div>
+                </td>
+                <td><span class="${statusClass}">${status}</span></td>
+                <td class="keywords-cell">
+                    ${insightsHtml}
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline" onclick="viewResume(${index})" title="View full resume text">👁️ View</button>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                </tbody>
+            </table>
+        </div>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <button class="btn btn-primary" onclick="exportResults()" title="Download results as CSV">📥 Export Results</button>
+            <button class="btn btn-secondary" onclick="clearAll()" style="margin-left: 15px;" title="Clear all data and start over">🗑️ Clear All</button>
+        </div>
+    `;
+    
+    container.innerHTML = html;
+}
+
+function exportResults() {
+    if (rankingResults.length === 0) {
+        AIResumeAssistant.showNotification('No results to export', 'warning');
+        return;
+    }
+    
+    try {
+        // Create comprehensive CSV content
+        let csvContent = 'Rank,Candidate Name,Email,Filename,Overall Score (%),Keyword Match (%),Skills Found,Skill Diversity (%),Experience Score (%),Word Count,Status,Matched Keywords,Missing Keywords\n';
+        
+        rankingResults.forEach((resume, index) => {
+            const name = (resume.contact_info?.name || 'Unknown Candidate').replace(/"/g, '""');
+            const email = (resume.contact_info?.email || 'No email provided').replace(/"/g, '""');
+            const filename = (resume.filename || 'Unknown file').replace(/"/g, '""');
+            const matchedKeywords = (resume.matched_keywords || []).join('; ').replace(/"/g, '""');
+            const missingKeywords = (resume.missing_keywords || []).join('; ').replace(/"/g, '""');
+            const status = resume.pass ? 'Pass' : 'Fail';
+            
+            csvContent += `${index + 1},"${name}","${email}","${filename}",${resume.overall_score?.toFixed(1) || '0.0'},${resume.keyword_score?.toFixed(1) || '0.0'},${resume.skill_count || 0},${resume.skill_diversity_score?.toFixed(1) || '0.0'},${resume.experience_score?.toFixed(1) || '0.0'},${resume.word_count || 0},${status},"${matchedKeywords}","${missingKeywords}"\n`;
+        });
+        
+        // Create and download CSV file
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        
+        // Generate filename with timestamp
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+        a.href = url;
+        a.download = `resume_ranking_results_${timestamp}.csv`;
+        
+        // Trigger download
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        AIResumeAssistant.showNotification(`Exported ${rankingResults.length} results successfully!`, 'success');
+        
+        // Log activity
+        fetch('/api/log_activity', {
+            method: 'POST', 
+            headers: {'Content-Type': 'application/json'}, 
+            body: JSON.stringify({
+                action: 'Exported Results', 
+                meta: {count: rankingResults.length}
+            })
+        }).catch(err => console.error('Failed to log activity:', err));
+        
+    } catch (error) {
+        console.error('Export error:', error);
+        AIResumeAssistant.showNotification('Error exporting results. Please try again.', 'error');
+    }
+}
+
+function viewResume(index) {
+    const entry = rankingResults[index];
+    const modal = document.getElementById('resume-modal');
+    const pre = document.getElementById('resume-modal-text');
+    
+    if (entry && entry.text) {
+        pre.textContent = entry.text;
+    } else {
+        pre.textContent = 'No resume text available for this candidate.';
+    }
+    
+    modal.style.display = 'flex';
+    setTimeout(() => {
+        modal.classList.add('active');
+    }, 10);
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeResumeModal();
+        }
+    });
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeResumeModal();
+        }
+    });
+}
+
+function closeResumeModal() {
+    const modal = document.getElementById('resume-modal');
+    modal.classList.remove('active');
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 300);
+}
+</script>
+{% endblock %}
