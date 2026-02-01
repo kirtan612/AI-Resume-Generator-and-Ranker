@@ -156,11 +156,7 @@ app.run(port=5001)
 - Check file size is under 16MB
 - Verify file is not corrupted
 
-## 🌐 Browser Support
-- ✅ Chrome (recommended)
-- ✅ Firefox
-- ✅ Safari
-- ✅ Edge
+
 
 ## 🚀 Future Enhancements
 
@@ -185,12 +181,7 @@ app.run(port=5001)
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 👨‍💻 Author
 
-**Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-- Email: your.email@example.com
 
 ## 🙏 Acknowledgments
 
@@ -198,6 +189,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - Flask community for the robust web framework
 - Contributors and testers who helped improve this project
 
----
 
-⭐ **Star this repository if you found it helpful!**
